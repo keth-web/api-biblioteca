@@ -3,15 +3,22 @@ const router = express.Router();
 const { readData, saveData } = require('../dataManager');
 
 // POST /emprestimos
-router.post('/emprestimos', (req, res) => {
-  const { livroId, membroId, dataDevolucao } = req.body;
-  if (!livroId || !membroId || !dataDevolucao) {
+router.post('/', (req, res) => {
+  const { libroId, membroId, livroId: reqLivroId, membroId: reqMembroId, dataDevolucao } = req.body;
+  
+  const lId = libroId || reqLivroId || req.body.livro;
+  const mId = membroId || reqMembroId || req.body.membro;
+
+  if (!lId || !mId) {
     return res.status(400).json({ error: "Campos obrigatórios faltando!" });
   }
 
+  const livroIdFinal = lId;
+  const membroIdFinal = mId;
+
   const data = readData();
-  const livro = data.livros.find(l => l.id === Number(livroId));
-  const membro = data.membros.find(m => m.id === Number(membroId));
+  const livro = data.livros.find(l => l.id === Number(livroIdFinal));
+  const membro = data.membros.find(m => m.id === Number(membroIdFinal));
 
   if (!livro) return res.status(404).json({ error: "Livro não foi encontrado!" });
   if (!membro) return res.status(404).json({ error: "Membro não foi encontrado!" });
@@ -24,9 +31,9 @@ router.post('/emprestimos', (req, res) => {
 
   const novoEmprestimo = {
     id: data.emprestimos.length > 0 ? Math.max(...data.emprestimos.map(e => e.id)) + 1 : 1,
-    livroId: Number(livroId),
-    membroId: Number(membroId),
-    dataDevolucao,
+    livroId: Number(livroIdFinal),
+    membroId: Number(membroIdFinal),
+    dataDevolucao, 
     devolvido: false
   };
 
@@ -36,7 +43,7 @@ router.post('/emprestimos', (req, res) => {
 });
 
 // PUT /emprestimos/:id/devolver
-router.put('/emprestimos/:id/devolver', (req, res) => {
+router.put('/:id/devolver', (req, res) => {
   const data = readData();
   const emprestimo = data.emprestimos.find(e => e.id === Number(req.params.id));
 
@@ -47,14 +54,14 @@ router.put('/emprestimos/:id/devolver', (req, res) => {
   res.status(200).json({ message: "Devolução registrada!" });
 });
 
-// GET /emprestimos/ativos
-router.get('/emprestimos/ativos', (req, res) => {
+// GET /emprestimos/ativos 
+router.get('/ativos', (req, res) => {
   const data = readData();
   const ativos = data.emprestimos.filter(e => !e.devolvido);
   res.status(200).json(ativos);
 });
 
-// GET /stats
+// GET /stats 
 router.get('/stats', (req, res) => {
   const data = readData();
   const contagemLivros = {};
@@ -71,7 +78,7 @@ router.get('/stats', (req, res) => {
     };
   }).sort((a, b) => b.total_emprestimos - a.total_emprestimos);
 
-  res.status(200).json({ livrosMaisEmprestados });
+  res.status(200).json(livrosMaisEmprestados); 
 });
 
 module.exports = router;
