@@ -5,8 +5,6 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
-// Rota inicial — já implementada. Use-a para verificar que o servidor sobe.
-// Os testes de correção esperam que GET / responda com status 200.
 app.get("/", (req, res) => {
   res.json({
     project: "API REST de Gestão de Biblioteca",
@@ -15,8 +13,9 @@ app.get("/", (req, res) => {
   });
 });
 
-// TODO: implemente aqui as rotas do trabalho (veja o README.md).
-//       Sugestão: organize por recurso em src/routes/ e use express.Router().
+app.use('/livros', require('./routes/livros'));
+app.use('/membros', require('./routes/membros'));
+app.use('/', require('./routes/emprestimos'));
 
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
